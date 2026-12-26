@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Character Studio — Base Body Model Comparison</title>
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <style>
+    :root {
+      --bg: #0f1117;
+      --panel: #171a23;
+      --panel-2: #1f2431;
+      --border: #2c3345;
+      --text: #eef1f7;
+      --muted: #98a2b8;
+      --accent: #ff7ba9;
+      --accent-2: #76b4ff;
+      --ok: #5be39b;
+      --warn: #f8c462;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    header {
+      padding: 20px clamp(16px, 4vw, 40px) 16px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, #161a24 0%, #0f1117 100%);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img { width: 40px; height: 40px; border-radius: 10px; box-shadow: 0 4px 14px rgba(0,0,0,0.4); }
+    h1 { margin: 0; font-size: clamp(18px, 2.5vw, 24px); font-weight: 700; letter-spacing: -0.01em; }
+    .sub { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: var(--panel-2); border: 1px solid var(--border); color: var(--muted);
+    }
+    .pill.ok { color: var(--ok); border-color: rgba(91,227,155,0.35); background: rgba(91,227,155,0.08); }
+    .pill.accent { color: var(--accent); border-color: rgba(255,123,169,0.35); background: rgba(255,123,169,0.08); }
+
+    main { max-width: 1440px; margin: 0 auto; padding: 20px clamp(12px, 3vw, 32px) 64px; }
+
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px; margin-bottom: 22px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.28);
+    }
+    .section-title {
+      margin: 0 0 12px; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    }
+    .hint { font-size: 12px; font-weight: 400; color: var(--muted); }
+
+    .controls {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px;
+    }
+    .seg {
+      display: inline-flex; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 3px; gap: 3px;
+    }
+    .seg button {
+      border: 0; background: transparent; color: var(--muted); font-size: 12.5px; font-weight: 600;
+      padding: 7px 12px; border-radius: 7px; cursor: pointer; transition: all 0.14s ease;
+    }
+    .seg button.active {
+      background: var(--accent); color: #140810;
+    }
+    .seg button:hover:not(.active) { color: var(--text); background: rgba(255,255,255,0.06); }
+
+    .select-wrap {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted);
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 4px 10px;
+    }
+    .select-wrap select {
+      background: transparent; color: var(--text); border: 0; font-size: 12.5px; font-weight: 600;
+      padding: 4px 2px; cursor: pointer; outline: none;
+    }
+    .select-wrap select option { background: #1a1f2d; color: var(--text); }
+
+    .focus-bar {
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 12px;
+    }
+    .focus-btn {
+      border: 1px solid var(--border); background: var(--panel-2); color: var(--muted);
+      font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 8px; cursor: pointer;
+    }
+    .focus-btn.active { border-color: var(--accent-2); color: var(--accent-2); background: rgba(118,180,255,0.12); }
+
+    .slider-row {
+      display: flex; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap;
+    }
+    .slider-row input[type="range"] { flex: 1; min-width: 180px; accent-color: var(--accent); }
+    .action-btn {
+      border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+      font-size: 12.5px; font-weight: 600; padding: 7px 13px; border-radius: 9px; cursor: pointer; user-select: none;
+    }
+    .action-btn:active, .action-btn.pressed { background: var(--accent-2); color: #09131f; border-color: var(--accent-2); }
+
+    /* Interactive Stage */
+    .stage-wrap {
+      position: relative; width: 100%; aspect-ratio: 16 / 9;
+      background: #dcdfe6; border-radius: 12px; overflow: hidden;
+      border: 1px solid var(--border); touch-action: none; user-select: none;
+      cursor: ew-resize;
+    }
+    .stage-wrap.mode-blend, .stage-wrap.mode-flicker { cursor: pointer; }
+    .stage-zoom {
+      position: absolute; inset: 0; transform-origin: 0 0;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .layer {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+    }
+    .layer img {
+      width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none;
+    }
+    .layer-right {
+      clip-path: inset(0 0 0 50%);
+    }
+    .divider {
+      position: absolute; top: 0; bottom: 0; left: 50%; width: 2px;
+      background: rgba(255,255,255,0.95);
+      box-shadow: 0 0 10px rgba(0,0,0,0.65);
+      pointer-events: none; z-index: 5;
+    }
+    .handle {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 38px; height: 38px; border-radius: 999px;
+      background: rgba(18, 22, 32, 0.92); border: 2px solid #fff;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.45);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 14px; font-weight: 700;
+    }
+    .label-tag {
+      position: absolute; top: 12px; z-index: 6; padding: 5px 10px; border-radius: 8px;
+      background: rgba(15, 17, 23, 0.80); backdrop-filter: blur(6px);
+      color: #fff; font-size: 12px; font-weight: 600; pointer-events: none;
+      border: 1px solid rgba(255,255,255,0.16);
+    }
+    .label-left { left: 12px; }
+    .label-right { right: 12px; }
+
+    /* Metrics Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+    td.num { font-variant-numeric: tabular-nums; font-weight: 600; }
+    td.best { color: var(--ok); }
+    td.low { color: var(--warn); }
+
+    /* Gallery */
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .tab-btn {
+      border: 1px solid var(--border); background: var(--panel-2); color: var(--muted);
+      padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--accent); color: #140810; border-color: var(--accent); }
+    .gallery-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px;
+    }
+    .shot {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+      cursor: zoom-in; transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .shot:hover { transform: translateY(-2px); border-color: var(--accent-2); }
+    .shot img { width: 100%; display: block; background: #dcdfe6; }
+    .shot figcaption {
+      padding: 10px 12px; font-size: 12.5px; color: var(--muted); display: flex; justify-content: space-between; gap: 8px;
+    }
+    .shot figcaption strong { color: var(--text); }
+
+    .notes {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-top: 8px;
+    }
+    .note-box {
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+    }
+    .note-box h3 { margin: 0 0 8px; font-size: 14px; }
+    .note-box ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .note-box li { margin-bottom: 4px; }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed; inset: 0; z-index: 100; background: rgba(7, 9, 14, 0.94);
+      display: none; flex-direction: column; align-items: center; justify-content: center; padding: 16px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 96vw; max-height: 84vh; object-fit: contain; border-radius: 10px;
+      box-shadow: 0 18px 50px rgba(0,0,0,0.65); background: #dcdfe6;
+    }
+    .lightbox-bar {
+      margin-top: 12px; display: flex; align-items: center; gap: 14px; color: var(--text); font-size: 13px;
+    }
+    .lightbox-close {
+      border: 1px solid var(--border); background: var(--panel-2); color: #fff;
+      padding: 6px 14px; border-radius: 8px; cursor: pointer; font-weight: 600;
+    }
+
+    @media (max-width: 640px) {
+      .card { padding: 14px; }
+      .label-tag { font-size: 11px; padding: 4px 8px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="favicon.png" alt="Character Studio icon" />
+      <div>
+        <h1>Character Studio — Base Body Model Comparison</h1>
+        <p class="sub">Pixel-registered studio turntable &amp; face sculpt evaluation against approved Japanese semi-realistic reference sheets</p>
+      </div>
+    </div>
+    <div class="badge-row">
+      <span class="pill ok">Candidate A: 0.993 Head / 0.970 Body IoU</span>
+      <span class="pill accent">Candidate B: Human Editor Experiment</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- INTERACTIVE PIXEL-ALIGNED COMPARATOR -->
+    <section class="card">
+      <div class="section-title">
+        <span>Interactive Pixel-Aligned Comparator</span>
+        <span class="hint">Drag across the image, blend opacity, or hold to blink between layers</span>
+      </div>
+
+      <div class="controls">
+        <div class="seg" id="sheetSeg">
+          <button data-sheet="face" class="active">Face, Profile, 3/4, Hands &amp; Feet</button>
+          <button data-sheet="body">Full-Body 4-View Turnaround</button>
+        </div>
+
+        <div class="seg" id="modeSeg">
+          <button data-mode="wipe" class="active">Wipe Slider</button>
+          <button data-mode="blend">Ghost Blend</button>
+          <button data-mode="flicker">Hold to Blink</button>
+        </div>
+
+        <label class="select-wrap">
+          Left:
+          <select id="leftSel"></select>
+        </label>
+        <label class="select-wrap">
+          Right:
+          <select id="rightSel"></select>
+        </label>
+        <button class="action-btn" id="swapBtn" title="Swap Left & Right">⇄ Swap</button>
+      </div>
+
+      <div class="focus-bar" id="focusBar"></div>
+
+      <div class="slider-row" id="blendRow" style="display:none;">
+        <span style="font-size:12.5px;color:var(--muted);">Opacity (Left → Right):</span>
+        <input type="range" id="blendRange" min="0" max="100" value="50" />
+        <span id="blendVal" style="font-size:12.5px;font-weight:700;min-width:42px;">50%</span>
+      </div>
+
+      <div class="slider-row" id="flickerRow" style="display:none;">
+        <button class="action-btn" id="holdBtn">Hold or Press Space to View Left Layer</button>
+        <span class="hint">Also tap/hold directly on the image below</span>
+      </div>
+
+      <div class="stage-wrap" id="stage">
+        <div class="stage-zoom" id="stageZoom">
+          <div class="layer layer-left"><img id="imgLeft" alt="Left comparison layer" /></div>
+          <div class="layer layer-right" id="layerRight"><img id="imgRight" alt="Right comparison layer" /></div>
+        </div>
+        <div class="divider" id="divider"><div class="handle">↔</div></div>
+        <div class="label-tag label-left" id="tagLeft"></div>
+        <div class="label-tag label-right" id="tagRight"></div>
+      </div>
+    </section>
+
+    <!-- METRICS -->
+    <section class="card">
+      <div class="section-title">
+        <span>Quantitative Comparison</span>
+        <span class="hint">Measured on identical registered orthographic reference frames</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Metric</th>
+              <th>Target</th>
+              <th>Claude <code>base_body_v2</code> (Raw 1:1)</th>
+              <th>Candidate A (<code>base_body_v2</code> + Polish)</th>
+              <th>Candidate B (Human Editor → Stylized)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Head Front IoU</td><td>≥ 0.96</td>
+              <td class="num best">0.9938</td><td class="num best">0.9934</td><td class="num low">wider realistic skull</td>
+            </tr>
+            <tr>
+              <td>Head 90° Profile IoU</td><td>≥ 0.96</td>
+              <td class="num best">0.9941</td><td class="num best">0.9836</td><td class="num low">deeper brow / angular jaw</td>
+            </tr>
+            <tr>
+              <td>Head 3/4 IoU</td><td>≥ 0.96</td>
+              <td class="num best">0.9781</td><td class="num best">0.9777</td><td class="num low">realistic bone planes</td>
+            </tr>
+            <tr>
+              <td>Body Front IoU</td><td>≥ 0.96</td>
+              <td class="num best">0.9644</td><td class="num best">0.9622</td><td class="num low">0.7174</td>
+            </tr>
+            <tr>
+              <td>Body Side IoU</td><td>≥ 0.96</td>
+              <td class="num best">0.9713</td><td class="num best">0.9700</td><td class="num low">0.7780</td>
+            </tr>
+            <tr>
+              <td>Body Back IoU</td><td>≥ 0.96</td>
+              <td class="num best">0.9647</td><td class="num best">0.9621</td><td class="num low">0.7212</td>
+            </tr>
+            <tr>
+              <td>Body 3/4 IoU</td><td>≥ 0.96</td>
+              <td class="num">0.9337</td><td class="num">0.9336</td><td class="num low">0.7631</td>
+            </tr>
+            <tr>
+              <td>Topology</td><td>All-quad</td>
+              <td class="num">40,234 verts (all-quad)</td>
+              <td class="num best">40,234 verts (all-quad)</td>
+              <td class="num">84,634 verts (UV-seam split)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- FULL SHEET GALLERY -->
+    <section class="card">
+      <div class="section-title">
+        <span>Full High-Resolution Studio Sheets</span>
+        <span class="hint">Click any image to open full-screen lightbox</span>
+      </div>
+      <div class="tabs" id="galleryTabs">
+        <button class="tab-btn active" data-tab="candA">Candidate A — Direct Polish (Recommended)</button>
+        <button class="tab-btn" data-tab="v2Raw">Claude <code>base_body_v2</code> (Pre-Polish)</button>
+        <button class="tab-btn" data-tab="candB">Candidate B — Human Editor Experiment</button>
+      </div>
+      <div class="gallery-grid" id="galleryGrid"></div>
+    </section>
+
+    <!-- NOTES -->
+    <section class="card">
+      <div class="section-title"><span>Key Engineering &amp; Artistic Findings</span></div>
+      <div class="notes">
+        <div class="note-box">
+          <h3>Candidate A: Direct Polish over <code>base_body_v2</code></h3>
+          <ul>
+            <li>Preserves 0.993 head / 0.970 body silhouette match and clean all-quad GNM topology (direct vertex-ID rig-weight inheritance).</li>
+            <li>Relaxed upper-lid arch, clearer parallel double-eyelid fold &amp; soft aegyo-sal, filled nasal sidewalls (eliminating bridge pinch lines), and lush dark espresso brows.</li>
+            <li>Pure Fresnel optical wet cornea with crisp studio catchlights, rich dark-chocolate iris, velvety-satin porcelain SSS skin, and translucent gradient rose-peach lips.</li>
+            <li>One small remaining pre-rig micro-clean: smoothing the faint outer-lower bare-chest contour before generating the 62-bone rig &amp; 81 morphs.</li>
+          </ul>
+        </div>
+        <div class="note-box">
+          <h3>Candidate B: Human Editor Realistic → Stylized</h3>
+          <ul>
+            <li>Starts from a realistic anatomically simulated 20yo 162 cm / 49.4 kg female (83 Unreal bones, sculpted hands, 5-toed feet, wet tear-line, 3D lash/brow cards).</li>
+            <li>Great anatomical knees, calves, ankles, hands, and feet — zero sports-bra compression artifacts.</li>
+            <li>However, realistic musculoskeletal ribcage/abs/flat pectoral shelf and Western skull/jaw bone structure strongly resist soft Japanese 6.85-head semi-realistic styling, leaving lower body IoU (0.72–0.78) and an internal jaw/mouth seam crease when narrowed.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="lightbox" id="lightbox">
+    <img id="lbImg" alt="Full resolution preview" />
+    <div class="lightbox-bar">
+      <span id="lbCap"></span>
+      <button class="lightbox-close" id="lbClose">Close (Esc)</button>
+    </div>
+  </div>
+
+  <script>
+    const LAYERS = {
+      face: [
+        { id: "ref", label: "Reference Sheet", src: "assets/face_ref.webp" },
+        { id: "cand_a", label: "Candidate A — base_body_v2 Polished", src: "assets/face_cand_a.webp" },
+        { id: "v2_raw", label: "Claude base_body_v2 (Pre-Polish 1:1)", src: "assets/face_v2_raw.webp" },
+        { id: "cand_b", label: "Candidate B — Human Editor Stylized", src: "assets/face_cand_b.webp" },
+        { id: "ghost_a", label: "Candidate A — 50/50 Ghost + Landmarks", src: "assets/face_ghost_a.webp" },
+        { id: "diff_a", label: "Candidate A — Silhouette Diff", src: "assets/face_diff_a.webp" },
+      ],
+      body: [
+        { id: "ref", label: "Reference Sheet", src: "assets/body_ref.webp" },
+        { id: "cand_a", label: "Candidate A — base_body_v2 Polished", src: "assets/body_cand_a.webp" },
+        { id: "v2_raw", label: "Claude base_body_v2 (Pre-Polish 1:1)", src: "assets/body_v2_raw.webp" },
+        { id: "cand_b", label: "Candidate B — Human Editor Stylized", src: "assets/body_cand_b.webp" },
+        { id: "ghost_a", label: "Candidate A — 50/50 Ghost Overlay", src: "assets/body_ghost_a.webp" },
+        { id: "diff_a", label: "Candidate A — Silhouette Diff", src: "assets/body_diff_a.webp" },
+      ],
+    };
+
+    // Focus zoom presets: [scale, tx%, ty%] in stage-zoom transform coordinates
+    const FOCUS = {
+      face: [
+        { id: "all", label: "Full Sheet", s: 1, x: 0, y: 0 },
+        { id: "front", label: "Face Front", s: 2.02, x: -0.5, y: -1.5 },
+        { id: "side", label: "90° Profile", s: 2.02, x: -50.2, y: -1.5 },
+        { id: "q34", label: "3/4 Face", s: 2.02, x: -0.5, y: -50.5 },
+        { id: "hf", label: "Hands & Feet", s: 2.02, x: -50.2, y: -50.5 },
+      ],
+      body: [
+        { id: "all", label: "Full 4-View", s: 1, x: 0, y: 0 },
+        { id: "front", label: "Front", s: 2.1, x: 0, y: -4 },
+        { id: "q34", label: "3/4 Front", s: 2.1, x: -25, y: -4 },
+        { id: "side", label: "90° Side", s: 2.1, x: -50, y: -4 },
+        { id: "back", label: "Back", s: 2.1, x: -52.3, y: -4 },
+      ],
+    };
+
+    const GALLERY = {
+      candA: [
+        { title: "Face, Profile, 3/4, Hands & Feet vs Reference", meta: "0.993 Head Front IoU", src: "assets/comp_face_cand_a.webp" },
+        { title: "Full-Body 4-View Turnaround vs Reference", meta: "0.970 Side / 0.962 Front IoU", src: "assets/comp_body_cand_a.webp" },
+        { title: "Bare 6-View Studio Preview", meta: "Clavicles, bust, limbs & face close-ups", src: "assets/preview_cand_a.webp" },
+        { title: "50/50 Ghost Overlay + Landmark Pins", meta: "Sub-2px facial alignment", src: "assets/face_ghost_a.webp" },
+      ],
+      v2Raw: [
+        { title: "Claude 1:1 — Face Comparison vs Reference", meta: "0.9938 Head Front / 1.17px LM", src: "assets/comp_face_v2_raw.webp" },
+        { title: "Claude 1:1 — Body Turnaround vs Reference", meta: "0.9713 Side / 0.9644 Front", src: "assets/comp_body_v2_raw.webp" },
+        { title: "Claude 1:1 — Bare 6-View Studio Preview", meta: "Pre-polish matte clay & chest crease", src: "assets/preview_v2_raw.webp" },
+      ],
+      candB: [
+        { title: "Human Editor Clean Realistic Baseline (Before Stylization)", meta: "20yo 162cm 49.4kg bare simulation", src: "assets/he_clean_baseline.webp" },
+        { title: "Human Editor Stylized — Face vs Reference", meta: "External Blender sculpt + porcelain SSS", src: "assets/comp_face_cand_b.webp" },
+        { title: "Human Editor Stylized — Body vs Reference", meta: "0.72–0.78 Body IoU", src: "assets/comp_body_cand_b.webp" },
+        { title: "Human Editor Stylized — Bare 6-View Preview", meta: "84,634 verts, real 5-toed feet & hands", src: "assets/preview_cand_b.webp" },
+      ],
+    };
+
+    let sheet = "face";
+    let mode = "wipe";
+    let leftId = "ref";
+    let rightId = "cand_a";
+    let splitPct = 50;
+    let blendPct = 50;
+    let focusId = "all";
+    let dragging = false;
+
+    const leftSel = document.getElementById("leftSel");
+    const rightSel = document.getElementById("rightSel");
+    const imgLeft = document.getElementById("imgLeft");
+    const imgRight = document.getElementById("imgRight");
+    const layerRight = document.getElementById("layerRight");
+    const divider = document.getElementById("divider");
+    const tagLeft = document.getElementById("tagLeft");
+    const tagRight = document.getElementById("tagRight");
+    const stage = document.getElementById("stage");
+    const stageZoom = document.getElementById("stageZoom");
+    const focusBar = document.getElementById("focusBar");
+    const blendRow = document.getElementById("blendRow");
+    const blendRange = document.getElementById("blendRange");
+    const blendVal = document.getElementById("blendVal");
+    const flickerRow = document.getElementById("flickerRow");
+    const holdBtn = document.getElementById("holdBtn");
+
+    function populateSelects() {
+      const list = LAYERS[sheet];
+      [leftSel, rightSel].forEach((sel, idx) => {
+        sel.innerHTML = "";
+        list.forEach(item => {
+          const opt = document.createElement("option");
+          opt.value = item.id;
+          opt.textContent = item.label;
+          sel.appendChild(opt);
+        });
+        sel.value = idx === 0 ? leftId : rightId;
+      });
+    }
+
+    function populateFocus() {
+      focusBar.innerHTML = '<span style="font-size:12px;color:var(--muted);margin-right:2px;">Zoom Panel:</span>';
+      FOCUS[sheet].forEach(f => {
+        const b = document.createElement("button");
+        b.className = "focus-btn" + (f.id === focusId ? " active" : "");
+        b.textContent = f.label;
+        b.onclick = () => { focusId = f.id; applyFocus(); populateFocus(); };
+        focusBar.appendChild(b);
+      });
+    }
+
+    function applyFocus() {
+      const f = FOCUS[sheet].find(x => x.id === focusId) || FOCUS[sheet][0];
+      stageZoom.style.transform = `scale(${f.s}) translate(${f.x}%, ${f.y}%)`;
+    }
+
+    function updateImages() {
+      const list = LAYERS[sheet];
+      const L = list.find(x => x.id === leftId) || list[0];
+      const R = list.find(x => x.id === rightId) || list[1];
+      imgLeft.src = L.src;
+      imgRight.src = R.src;
+      tagLeft.textContent = "L: " + L.label;
+      tagRight.textContent = "R: " + R.label;
+    }
+
+    function updateStageMode() {
+      stage.classList.remove("mode-wipe", "mode-blend", "mode-flicker");
+      stage.classList.add("mode-" + mode);
+      blendRow.style.display = mode === "blend" ? "flex" : "none";
+      flickerRow.style.display = mode === "flicker" ? "flex" : "none";
+      divider.style.display = mode === "wipe" ? "block" : "none";
+
+      if (mode === "wipe") {
+        layerRight.style.opacity = "1";
+        applyWipe();
+      } else if (mode === "blend") {
+        layerRight.style.clipPath = "none";
+        layerRight.style.opacity = String(blendPct / 100);
+      } else {
+        layerRight.style.clipPath = "none";
+        layerRight.style.opacity = "1";
+      }
+    }
+
+    function applyWipe() {
+      // Map screen splitPct into stageZoom-local % so wipe tracks pointer even when zoomed!
+      const f = FOCUS[sheet].find(x => x.id === focusId) || FOCUS[sheet][0];
+      const localPct = Math.max(0, Math.min(100, (splitPct / f.s) - f.x));
+      layerRight.style.clipPath = `inset(0 0 0 ${localPct}%)`;
+      divider.style.left = splitPct + "%";
+    }
+
+    // Re-sync wipe whenever zoom changes
+    const _origApplyFocus = applyFocus;
+    applyFocus = function() { _origApplyFocus(); if (mode === "wipe") applyWipe(); };
+
+    // Wire UI controls
+    document.querySelectorAll("#sheetSeg button").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll("#sheetSeg button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        sheet = btn.dataset.sheet;
+        focusId = "all";
+        populateSelects();
+        populateFocus();
+        updateImages();
+        applyFocus();
+      };
+    });
+
+    document.querySelectorAll("#modeSeg button").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll("#modeSeg button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        mode = btn.dataset.mode;
+        updateStageMode();
+      };
+    });
+
+    leftSel.onchange = () => { leftId = leftSel.value; updateImages(); };
+    rightSel.onchange = () => { rightId = rightSel.value; updateImages(); };
+    document.getElementById("swapBtn").onclick = () => {
+      [leftId, rightId] = [rightId, leftId];
+      leftSel.value = leftId; rightSel.value = rightId;
+      updateImages();
+    };
+
+    blendRange.oninput = () => {
+      blendPct = Number(blendRange.value);
+      blendVal.textContent = blendPct + "%";
+      if (mode === "blend") layerRight.style.opacity = String(blendPct / 100);
+    };
+
+    function setFlickerLeft(showLeft) {
+      if (mode !== "flicker") return;
+      layerRight.style.opacity = showLeft ? "0" : "1";
+      holdBtn.classList.toggle("pressed", showLeft);
+    }
+
+    holdBtn.addEventListener("pointerdown", () => setFlickerLeft(true));
+    window.addEventListener("pointerup", () => setFlickerLeft(false));
+    window.addEventListener("keydown", e => { if (e.code === "Space" && mode === "flicker") { e.preventDefault(); setFlickerLeft(true); } });
+    window.addEventListener("keyup", e => { if (e.code === "Space" && mode === "flicker") { setFlickerLeft(false); } });
+
+    function updateSplitFromClientX(clientX) {
+      const rect = stage.getBoundingClientRect();
+      splitPct = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
+      applyWipe();
+    }
+
+    stage.addEventListener("pointerdown", e => {
+      if (mode === "wipe") {
+        dragging = true;
+        stage.setPointerCapture(e.pointerId);
+        updateSplitFromClientX(e.clientX);
+      } else if (mode === "flicker") {
+        setFlickerLeft(true);
+      }
+    });
+    stage.addEventListener("pointermove", e => {
+      if (dragging && mode === "wipe") updateSplitFromClientX(e.clientX);
+    });
+    stage.addEventListener("pointerup", () => { dragging = false; setFlickerLeft(false); });
+    stage.addEventListener("pointercancel", () => { dragging = false; setFlickerLeft(false); });
+
+    // Gallery + Lightbox
+    const galleryGrid = document.getElementById("galleryGrid");
+    const lb = document.getElementById("lightbox");
+    const lbImg = document.getElementById("lbImg");
+    const lbCap = document.getElementById("lbCap");
+
+    function renderGallery(tab) {
+      galleryGrid.innerHTML = "";
+      GALLERY[tab].forEach(item => {
+        const fig = document.createElement("figure");
+        fig.className = "shot";
+        fig.innerHTML = `<img src="${item.src}" alt="${item.title}" loading="lazy" /><figcaption><strong>${item.title}</strong><span>${item.meta}</span></figcaption>`;
+        fig.onclick = () => {
+          lbImg.src = item.src;
+          lbCap.textContent = `${item.title} — ${item.meta}`;
+          lb.classList.add("open");
+        };
+        galleryGrid.appendChild(fig);
+      });
+    }
+
+    document.querySelectorAll("#galleryTabs .tab-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll("#galleryTabs .tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderGallery(btn.dataset.tab);
+      };
+    });
+
+    document.getElementById("lbClose").onclick = () => lb.classList.remove("open");
+    lb.onclick = e => { if (e.target === lb) lb.classList.remove("open"); };
+    window.addEventListener("keydown", e => { if (e.key === "Escape") lb.classList.remove("open"); });
+
+    // Init
+    populateSelects();
+    populateFocus();
+    updateImages();
+    updateStageMode();
+    applyFocus();
+    renderGallery("candA");
+  </script>
+</body>
+</html>
