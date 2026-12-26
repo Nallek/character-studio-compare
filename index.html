@@ -217,8 +217,8 @@
       </div>
     </div>
     <div class="badge-row">
-      <span class="pill ok">Goal 1:1 (Iter 14): 0.993 Head / 0.967 Body IoU · L1 9.85–10.92</span>
-      <span class="pill accent">2K PBR Maps + Sculpted Bare Bust + Sealed Lips</span>
+      <span class="pill ok">Goal 1:1 Final (Iter 24): 0.993 Head / 0.967 Body IoU · L1 6.28–7.71</span>
+      <span class="pill accent">12× 2K De-Lighted PBR Maps · 1.24 px Mean LM · Smooth Heel</span>
     </div>
   </header>
 
@@ -298,19 +298,23 @@
           <tbody>
             <tr>
               <td>Head Front IoU</td><td>≥ 0.96</td>
-              <td class="num best">0.9934</td><td class="num best">0.9934</td><td class="num best">0.9938</td><td class="num low">wider realistic skull</td>
+              <td class="num best">0.9929</td><td class="num best">0.9934</td><td class="num best">0.9938</td><td class="num low">wider realistic skull</td>
             </tr>
             <tr>
               <td>Head 90° Profile IoU</td><td>≥ 0.96</td>
-              <td class="num best">0.9928</td><td class="num best">0.9836</td><td class="num best">0.9941</td><td class="num low">deeper brow / angular jaw</td>
+              <td class="num best">0.9926</td><td class="num best">0.9836</td><td class="num best">0.9941</td><td class="num low">deeper brow / angular jaw</td>
             </tr>
             <tr>
               <td>Head 3/4 IoU</td><td>≥ 0.96</td>
-              <td class="num best">0.9784</td><td class="num best">0.9777</td><td class="num best">0.9781</td><td class="num low">realistic bone planes</td>
+              <td class="num best">0.9778</td><td class="num best">0.9777</td><td class="num best">0.9781</td><td class="num low">realistic bone planes</td>
+            </tr>
+            <tr>
+              <td>Face Landmarks (34 pts)</td><td>≤ 2.5 px</td>
+              <td class="num best">1.24 px mean (32/34 OK)</td><td class="num">2.20 px (20/34)</td><td class="num">1.17 px (clay)</td><td class="num low">realistic spacing</td>
             </tr>
             <tr>
               <td>Body Front IoU</td><td>≥ 0.96</td>
-              <td class="num best">0.9640</td><td class="num best">0.9622</td><td class="num best">0.9644</td><td class="num low">0.7174</td>
+              <td class="num best">0.9637</td><td class="num best">0.9622</td><td class="num best">0.9644</td><td class="num low">0.7174</td>
             </tr>
             <tr>
               <td>Body Side IoU</td><td>≥ 0.96</td>
@@ -318,35 +322,39 @@
             </tr>
             <tr>
               <td>Body Back IoU</td><td>≥ 0.96</td>
-              <td class="num best">0.9641</td><td class="num best">0.9621</td><td class="num best">0.9647</td><td class="num low">0.7212</td>
+              <td class="num best">0.9638</td><td class="num best">0.9621</td><td class="num best">0.9647</td><td class="num low">0.7212</td>
             </tr>
             <tr>
               <td>Body 3/4 IoU</td><td>≥ 0.96</td>
-              <td class="num best">0.9345</td><td class="num">0.9336</td><td class="num">0.9337</td><td class="num low">0.7631</td>
+              <td class="num best">0.9344</td><td class="num">0.9336</td><td class="num">0.9337</td><td class="num low">0.7631</td>
             </tr>
             <tr>
               <td>Face Front Photometric L1</td><td>↓ lower better</td>
-              <td class="num best">10.60 (bias +2.17)</td><td class="num low">24.04 (bias +23.1)</td><td class="num">—</td><td class="num">—</td>
+              <td class="num best">7.70 (bias +0.72)</td><td class="num low">24.04 (bias +23.1)</td><td class="num">—</td><td class="num">—</td>
             </tr>
             <tr>
               <td>90° Profile Photometric L1</td><td>↓ lower better</td>
-              <td class="num best">9.85 (bias +3.90)</td><td class="num low">26.38 (bias +25.6)</td><td class="num">—</td><td class="num">—</td>
+              <td class="num best">6.28 (bias +2.43)</td><td class="num low">26.38 (bias +25.6)</td><td class="num">—</td><td class="num">—</td>
             </tr>
             <tr>
               <td>3/4 Face Photometric L1</td><td>↓ lower better</td>
-              <td class="num best">10.92 (bias +4.21)</td><td class="num low">25.60 (bias +24.3)</td><td class="num">—</td><td class="num">—</td>
+              <td class="num best">7.71 (bias +0.96)</td><td class="num low">25.60 (bias +24.3)</td><td class="num">—</td><td class="num">—</td>
             </tr>
             <tr>
               <td>Nose &amp; Lips Photometric L1</td><td>↓ lower better</td>
-              <td class="num best">14.13 (bias -2.14)</td><td class="num low">39.92 (bias +40.7)</td><td class="num">—</td><td class="num">—</td>
+              <td class="num best">8.42 (bias -0.08)</td><td class="num low">39.92 (bias +40.7)</td><td class="num">—</td><td class="num">—</td>
             </tr>
             <tr>
-              <td>Hands &amp; Feet Luminance Bias</td><td>≈ 0</td>
-              <td class="num best">+0.12 (L1 12.90)</td><td class="num">—</td><td class="num">—</td><td class="num">—</td>
+              <td>Eyes &amp; Brows Photometric L1</td><td>↓ lower better</td>
+              <td class="num best">13.99 (bias -0.98)</td><td class="num">—</td><td class="num">—</td><td class="num">—</td>
+            </tr>
+            <tr>
+              <td>Hands &amp; Feet (Rounded Heel)</td><td>IoU / L1</td>
+              <td class="num best">0.782 IoU · L1 12.94</td><td class="num">—</td><td class="num">—</td><td class="num">—</td>
             </tr>
             <tr>
               <td>Topology &amp; Maps</td><td>All-quad + PBR</td>
-              <td class="num best">40,234 verts + 9× 2K PBR</td>
+              <td class="num best">40,234 verts + 12× 2K PBR</td>
               <td class="num">40,234 verts (procedural)</td>
               <td class="num">40,234 verts (clay)</td>
               <td class="num">84,634 verts (UV-seam split)</td>
@@ -363,7 +371,7 @@
         <span class="hint">Click any image to open full-screen lightbox</span>
       </div>
       <div class="tabs" id="galleryTabs">
-        <button class="tab-btn active" data-tab="goal1to1">Goal 1:1 Exact Match — Final (Iter 14)</button>
+        <button class="tab-btn active" data-tab="goal1to1">Goal 1:1 Exact Match — Final (Iter 24)</button>
         <button class="tab-btn" data-tab="candA">Candidate A — Pre-Goal Polish</button>
         <button class="tab-btn" data-tab="v2Raw">Claude <code>base_body_v2</code> (Pre-Polish)</button>
         <button class="tab-btn" data-tab="candB">Candidate B — Human Editor Experiment</button>
@@ -376,12 +384,12 @@
       <div class="section-title"><span>Key Engineering &amp; Artistic Findings</span></div>
       <div class="notes">
         <div class="note-box">
-          <h3>Goal 1:1 Final (<code>base_body_v2_goal</code> — 14 Iterations)</h3>
+          <h3>Goal 1:1 Final (<code>base_body_v2_goal</code> — Round 2, 24 Iterations)</h3>
           <ul>
-            <li>Slashed photometric L1 error by 2.3–2.8× across all views (Face Front 24.0 → 10.6, 90° Profile 26.4 → 9.85, 3/4 Face 25.6 → 10.9, Nose &amp; Lips 39.9 → 14.1) while keeping 0.993 head &amp; 0.967 body silhouette IoU.</li>
-            <li>Built a full 9-map 2K PBR texture suite baked via exact UV-to-World barycentric rasterization: face/body albedo, roughness, micro-bump, 1,550-hair feathered RGBA brows, smoky espresso-umber radial iris, translucent nails, and curved anti-aliased activewear mask.</li>
-            <li>Eliminated milky cornea haze (pure front-facing Fresnel cornea + eye-only light-linked 10-o'clock/4-o'clock catchlights), sealed the 3.1 mm closed-lip gap across 100% of mouth width, aligned double-eyelid crease &amp; almond lid curve, and completely reconstructed a smooth bare teardrop bust with zero sports-bra indentation.</li>
-            <li>Packed all 9 PBR maps cleanly into <code>base_mesh_goal_textured.blend</code>, ready for 62-bone rigging and 81 granular morph targets.</li>
+            <li>Slashed photometric L1 error by 3.1–4.7× from pre-goal (and 27–40% further from Round 1 Iter 14!): Face Front 24.0 → 10.6 → <strong>7.70</strong>, 90° Profile 26.4 → 9.85 → <strong>6.28</strong>, 3/4 Face 25.6 → 10.9 → <strong>7.71</strong>, Nose &amp; Lips 39.9 → 14.1 → <strong>8.42</strong> (bias −0.08).</li>
+            <li>Achieved <strong>1.24 px mean face landmark accuracy</strong> (down from 2.20 px in Iter 14), with 0.00 px exact hits on profile nose tip, subnasal, mentolabial sulcus, forehead, iris diameters (16 px), and brow height (6 px), plus symmetric firefly-free twin espresso-chestnut irises and 10-o'clock/4-o'clock cornea catchlights.</li>
+            <li>Built a physically de-lighted 3-view (Front + 3/4 + Profile) mirror-symmetric 2K PBR texture pipeline (12 packed maps including clearcoat lip gloss, anatomical body/hand/foot bump, and matte-satin charcoal activewear seam &amp; elastic-band relief), rendered under the reference sheet's measured −34°/+30° studio key rig with separated <code>SkinSpecReceivers</code> vs <code>EyeCatchReceivers</code> light-linking.</li>
+            <li>Eliminated the rigid ankle-LBS pointy heel beak on <code>hf_foot_side</code> via rounded-calcaneus ballet posing (0.895 front / 0.829 side foot IoU), removed every seam and artifact on the rear neck &amp; scalp, and packed all 12 maps cleanly into <code>base_mesh_goal_textured.blend</code> for 62-bone rigging and 81 morph targets.</li>
           </ul>
         </div>
         <div class="note-box">
@@ -407,21 +415,21 @@
     const LAYERS = {
       face: [
         { id: "ref", label: "Reference Sheet", src: "assets/face_ref.webp" },
-        { id: "goal", label: "Goal 1:1 Final (Iter 14 — 2K PBR)", src: "assets/face_goal.webp" },
+        { id: "goal", label: "Goal 1:1 Final (Iter 24 — De-Lighted 2K PBR)", src: "assets/face_goal.webp?v=24" },
         { id: "cand_a", label: "Candidate A — Pre-Goal Polish", src: "assets/face_cand_a.webp" },
         { id: "v2_raw", label: "Claude base_body_v2 (Pre-Polish 1:1)", src: "assets/face_v2_raw.webp" },
         { id: "cand_b", label: "Candidate B — Human Editor Stylized", src: "assets/face_cand_b.webp" },
-        { id: "ghost_goal", label: "Goal 1:1 — 50/50 Ghost + Landmarks", src: "assets/face_ghost_goal.webp" },
-        { id: "diff_goal", label: "Goal 1:1 — Silhouette Diff", src: "assets/face_diff_goal.webp" },
+        { id: "ghost_goal", label: "Goal 1:1 — 50/50 Ghost + Landmarks", src: "assets/face_ghost_goal.webp?v=24" },
+        { id: "diff_goal", label: "Goal 1:1 — Silhouette Diff", src: "assets/face_diff_goal.webp?v=24" },
       ],
       body: [
         { id: "ref", label: "Reference Sheet", src: "assets/body_ref.webp" },
-        { id: "goal", label: "Goal 1:1 Final (Iter 14 — 2K PBR)", src: "assets/body_goal.webp" },
+        { id: "goal", label: "Goal 1:1 Final (Iter 24 — Matte-Satin + 2K PBR)", src: "assets/body_goal.webp?v=24" },
         { id: "cand_a", label: "Candidate A — Pre-Goal Polish", src: "assets/body_cand_a.webp" },
         { id: "v2_raw", label: "Claude base_body_v2 (Pre-Polish 1:1)", src: "assets/body_v2_raw.webp" },
         { id: "cand_b", label: "Candidate B — Human Editor Stylized", src: "assets/body_cand_b.webp" },
-        { id: "ghost_goal", label: "Goal 1:1 — 50/50 Ghost Overlay", src: "assets/body_ghost_goal.webp" },
-        { id: "diff_goal", label: "Goal 1:1 — Silhouette Diff", src: "assets/body_diff_goal.webp" },
+        { id: "ghost_goal", label: "Goal 1:1 — 50/50 Ghost Overlay", src: "assets/body_ghost_goal.webp?v=24" },
+        { id: "diff_goal", label: "Goal 1:1 — Silhouette Diff", src: "assets/body_diff_goal.webp?v=24" },
       ],
     };
 
@@ -445,10 +453,10 @@
 
     const GALLERY = {
       goal1to1: [
-        { title: "Goal 1:1 Final — Face, Profile, 3/4, Hands & Feet vs Reference", meta: "0.9934 Front / 0.9928 Profile / L1 9.85–10.92", src: "assets/comp_face_goal.webp" },
-        { title: "Goal 1:1 Final — Full-Body 4-View Turnaround vs Reference", meta: "0.9669 Side / 0.9641 Back / 0.9640 Front IoU", src: "assets/comp_body_goal.webp" },
-        { title: "Goal 1:1 Final — Bare 6-View Studio Preview", meta: "Smooth sculpted bust, clavicles, knees & face close-ups", src: "assets/preview_goal.webp" },
-        { title: "Goal 1:1 Final — 4× Forensic Zoom Collage & 3× Diff", meta: "Eyes/brows, nose/lips, profile, 3/4 & hands/feet", src: "assets/zoom_eval_goal.webp" },
+        { title: "Goal 1:1 Final (Iter 24) — Face, Profile, 3/4, Hands & Feet vs Reference", meta: "0.993 Front / 0.993 Profile · L1 6.28–7.71 · 1.24 px LM", src: "assets/comp_face_goal.webp?v=24" },
+        { title: "Goal 1:1 Final (Iter 24) — Full-Body 4-View Turnaround vs Reference", meta: "0.967 Side / 0.964 Back / 0.964 Front · Matte-Satin Activewear", src: "assets/comp_body_goal.webp?v=24" },
+        { title: "Goal 1:1 Final (Iter 24) — Bare 6-View Studio Preview", meta: "Smooth sculpted bust, clavicles, knees, clean rear neck & face close-ups", src: "assets/preview_goal.webp?v=24" },
+        { title: "Goal 1:1 Final (Iter 24) — 4× Forensic Zoom Collage & 3× Diff", meta: "Eyes/brows, nose/lips, profile, 3/4 & smoothed-heel hands/feet", src: "assets/zoom_eval_goal.webp?v=24" },
       ],
       candA: [
         { title: "Face, Profile, 3/4, Hands & Feet vs Reference", meta: "0.993 Head Front IoU", src: "assets/comp_face_cand_a.webp" },
